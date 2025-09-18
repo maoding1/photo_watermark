@@ -318,6 +318,12 @@ def process_images(input_dir, font_size, color, position):
 def main():
     """主函数"""
     try:
+        # 显示程序信息
+        print("=" * 60)
+        print("        图片水印添加工具 v1.0")
+        print("    为图片添加基于EXIF时间的水印")
+        print("=" * 60)
+        
         args = parse_arguments()
         
         # 验证输入目录
@@ -329,11 +335,22 @@ def main():
             logger.error(f"输入路径不是目录: {args.input_dir}")
             sys.exit(1)
         
+        # 显示处理参数
+        print(f"\n处理参数:")
+        print(f"  输入目录: {args.input_dir}")
+        print(f"  字体大小: {args.font_size}")
+        print(f"  水印颜色: {args.color}")
+        print(f"  水印位置: {args.position}")
+        print("-" * 60)
+        
         # 处理图片
         process_images(args.input_dir, args.font_size, args.color, args.position)
         
+        print("-" * 60)
+        print("程序执行完成！")
+        
     except KeyboardInterrupt:
-        logger.info("用户中断操作")
+        logger.info("\n用户中断操作")
         sys.exit(1)
     except Exception as e:
         logger.error(f"程序执行出错: {e}")
