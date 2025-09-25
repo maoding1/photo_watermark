@@ -1,0 +1,20 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+
+# PyInstaller builds
+build/
+dist/
+*.spec
+
+# Virtual environments
+.venv/
+venv/
+.env/
+
+# Logs
+*.log
+
+# IDE settings
+.vscode/
+.idea/

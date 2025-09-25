@@ -1,105 +1,105 @@
-# 图片水印添加工具
+# 图片水印工具套件
 
-一个基于Python的命令行工具，用于为图片批量添加基于EXIF拍摄时间的水印。
+一个同时支持桌面交互与命令行批处理的图片水印解决方案。核心水印逻辑被抽离到 `watermark_core.py`，可供 GUI 与 CLI 复用。
 
-## 功能特性
+## 功能概览
 
-- 🖼️ 支持多种图片格式：JPEG、PNG、TIFF
-- 📅 自动从EXIF信息中提取拍摄日期作为水印
-- 🎨 可自定义水印样式：字体大小、颜色、位置
-- 📁 批量处理整个目录的图片
-- 💾 自动创建输出目录，保持原文件结构
-- 🛡️ 完善的错误处理和日志记录
+### 桌面端（PyQt6）
+- � 拖拽或选择文件 / 文件夹快速导入，自动生成缩略图列表
+- 👀 实时预览，支持字体、大小、颜色、透明度等多种样式调节
+- 🎯 支持九宫格定位与预览拖拽手动定位，随时切换
+- 💾 模板管理：保存 / 重命名 / 删除 / 默认模板，一键重用常用配置
+- 📤 批量导出指定格式（JPEG/PNG），自定义文件后缀与输出目录
 
-## 安装要求
+### 命令行（自动化批处理）
+- 🛰️ 支持 JPEG / PNG / TIFF 等常见格式
+- 📅 可选从 EXIF 读取拍摄时间作为水印文本
+- ⚙️ 通过参数控制字体大小、颜色、九宫格位置、透明度等
+- �️ 支持递归处理文件夹，自动生成输出目录
 
-- Python 3.7+
-- Pillow库
+## 环境要求
+
+- Python 3.9+
+- 依赖：Pillow、PyQt6
 
 安装依赖：
+
 ```bash
 pip install -r requirements.txt
 ```
 
-## 使用方法
+## 快速开始
 
-### 基本用法
-
-```bash
-python photo_watermark.py <图片目录路径>
-```
-
-### 高级用法
+### 启动桌面端
 
 ```bash
-python photo_watermark.py ./photos --font-size 48 --color red --position center
+python watermark_gui.py [可选：图片或文件夹路径 ...]
 ```
 
-### 参数说明
+- 导入方式：点击工具栏按钮或直接拖拽到左侧列表
+- 预览区域支持鼠标拖拽水印位置（自动切换为“自定义”模式）
+- 输出设置：选择导出格式、文件后缀、目标目录，支持单张或批量导出
+- 模板保存在 `~/.photo_watermark/templates.json`，可在多次启动之间共享
 
-- `input_dir`: 图片目录路径（必需）
-- `--font-size`: 水印字体大小，默认36
-- `--color`: 水印颜色，默认white
-  - 支持颜色名称：white、black、red、green、blue、yellow、cyan、magenta
-  - 支持RGB值：如 "255,0,0" 或 "(255,0,0)"
-- `--position`: 水印位置，默认bottom-right
-  - 可选值：top-left、top-right、center、bottom-left、bottom-right
-
-### 使用示例
+### 命令行批处理
 
 ```bash
-# 使用默认设置
-python photo_watermark.py ./my_photos
-
-# 自定义字体大小和颜色
-python photo_watermark.py ./my_photos --font-size 48 --color yellow
-
-# 设置水印在中心位置
-python photo_watermark.py ./my_photos --position center --color black
-
-# 使用RGB颜色值
-python photo_watermark.py ./my_photos --color "255,100,50" --font-size 40
+python watermark_cli.py --input ./photos --text "My Watermark" --opacity 0.6 --grid bottom-right
 ```
 
-## 输出说明
+常用参数：
 
-程序会在输入目录的同级创建一个名为 `{原目录名}_watermark` 的子目录，所有处理后的图片都会保存在这个目录中。
+| 参数              | 说明                                         |
+| ----------------- | -------------------------------------------- |
+| `--input`         | 输入文件或目录，必填                         |
+| `--text`          | 水印文字，留空则优先尝试使用 EXIF 拍摄时间   |
+| `--font-size`     | 字体大小（默认 36）                          |
+| `--color`         | 颜色名称或十六进制颜色值（默认 `#FFFFFF`）   |
+| `--grid`          | 九宫格位置（如 `bottom-right`、`center` 等） |
+| `--opacity`       | 透明度，范围 0~1，默认 0.8                   |
+| `--output-format` | 输出格式，`JPEG` 或 `PNG`                    |
 
-例如，如果输入目录是 `./photos`，那么输出目录将是 `./photos_watermark`。
+详细参数说明请查看 `python watermark_cli.py --help`。
 
-## 工作原理
+## 模板与配置文件
 
-1. **扫描目录**：程序会扫描指定目录下的所有支持格式的图片文件
-2. **读取EXIF**：从每张图片的EXIF信息中提取拍摄时间
-3. **格式化日期**：将拍摄时间格式化为YYYY-MM-DD格式
-4. **添加水印**：根据用户设置在图片上绘制日期水印
-5. **保存图片**：将处理后的图片保存到输出目录
+- 桌面端模板及最近一次设置会存储在：`~/.photo_watermark/templates.json`
+- 文件结构示例：
 
-## 错误处理
-
-- 如果图片没有EXIF信息，程序会使用文件的修改时间作为备选
-- 如果无法读取图片或添加水印失败，程序会记录错误并继续处理其他文件
-- 程序结束时会显示处理统计信息
-
-## 注意事项
-
-- 程序会保持原图片的质量（95%压缩质量）
-- 处理大量图片时建议在性能较好的机器上运行
-- 确保输出目录有足够的磁盘空间
+```json
+{
+  "templates": [
+    {
+      "name": "社交媒体",
+      "is_default": true,
+      "settings": {
+        "text": "@MyBrand",
+        "font_size": 48,
+        "opacity": 0.7
+      }
+    }
+  ],
+  "last_settings": { ... }
+}
+```
 
 ## 项目结构
 
 ```
 photo_waterMark/
-├── photo_watermark.py    # 主程序文件
-├── requirements.txt      # 依赖包列表
-├── prd.md               # 产品需求文档
-└── README.md            # 用户使用说明
+├── watermark_core.py     # 水印核心逻辑（字体渲染、位置计算等）
+├── watermark_cli.py      # 命令行入口
+├── watermark_gui.py      # PyQt6 桌面应用入口
+├── templates.py          # 模板及最近设置的持久化
+├── photo_watermark.py    # 早期 CLI 脚本（保留兼容）
+├── prd.md                # 产品需求与设计说明
+├── README.md             # 使用文档
+└── requirements.txt      # 依赖列表
 ```
 
 ## 开发文档
 
-详细的开发文档和技术实现说明请参考 [prd.md](prd.md)。
+详细设计、交互流程与扩展计划请查看 [prd.md](prd.md)。
 
 ## 许可证
 
